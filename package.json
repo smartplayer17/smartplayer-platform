@@ -1,0 +1,26 @@
+{
+  "name": "smartplayer-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SmartPlayer.ge — B2B Digital Signage პლატფორმა, კლიენტის კაბინეტი და CMS (Monorepo)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@smartplayer/backend",
+    "dev:frontend": "npm run dev --workspace=@smartplayer/frontend",
+    "build:shared": "npm run build --workspace=@smartplayer/shared",
+    "build:backend": "npm run build --workspace=@smartplayer/backend",
+    "build:frontend": "npm run build --workspace=@smartplayer/frontend",
+    "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
+    "db:generate": "npm run prisma:generate --workspace=@smartplayer/backend",
+    "db:migrate": "npm run prisma:migrate --workspace=@smartplayer/backend",
+    "db:studio": "npm run prisma:studio --workspace=@smartplayer/backend",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

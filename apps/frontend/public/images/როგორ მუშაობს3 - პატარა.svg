@@ -1,0 +1,58 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520" width="340" height="260">
+  <defs>
+    <linearGradient id="bgGrad3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f9ff"/>
+      <stop offset="100%" stop-color="#e5f2ff"/>
+    </linearGradient>
+    <linearGradient id="scrGrad3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d8edff"/>
+    </linearGradient>
+    <filter id="softShadow3" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#005599" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Card Background -->
+  <rect x="4" y="4" width="672" height="512" rx="22" fill="url(#bgGrad3)" stroke="#0098ff" stroke-width="2" stroke-opacity="0.35"/>
+
+  <!-- Centered 2-Line Title (Strictly within x=80..588 device bounds, without 03 badge) -->
+  <text x="335" y="46" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#0f172a">წვდომა ნებისმიერი მოწყობილობით</text>
+  <text x="335" y="82" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#0077d6">ნებისმიერ ადგილას</text>
+  <line x1="85" y1="106" x2="585" y2="106" stroke="#0098ff" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Subtle Horizontal Connection Line Behind Devices (x=135..545) -->
+  <line x1="135" y1="255" x2="545" y2="255" stroke="#0098ff" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.35"/>
+
+  <!-- 1. Left: კომპიუტერი (x=80..190) -->
+  <g transform="translate(80, 165)" filter="url(#softShadow3)">
+    <rect x="0" y="0" width="110" height="175" rx="8" fill="url(#scrGrad3)" stroke="#0098ff" stroke-width="3"/>
+    <rect x="12" y="16" width="86" height="118" rx="4" fill="#0098ff" opacity="0.10"/>
+    <line x1="35" y1="152" x2="75" y2="152" stroke="#0098ff" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <text x="135" y="378" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="18.5" font-weight="700" fill="#0f172a">კომპიუტერი</text>
+
+  <!-- 2. Center: პლანშეტი (x=272..408) -->
+  <g transform="translate(272, 165)" filter="url(#softShadow3)">
+    <rect x="0" y="0" width="136" height="175" rx="12" fill="url(#scrGrad3)" stroke="#0098ff" stroke-width="3"/>
+    <rect x="12" y="16" width="112" height="128" rx="6" fill="#0098ff" opacity="0.10"/>
+    <circle cx="68" cy="158" r="4.5" fill="#0098ff" opacity="0.6"/>
+  </g>
+  <text x="340" y="378" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="18.5" font-weight="700" fill="#0f172a">პლანშეტი</text>
+
+  <!-- 3. Right: სმარტფონი (x=496..588) -->
+  <g transform="translate(496, 165)" filter="url(#softShadow3)">
+    <rect x="0" y="0" width="92" height="175" rx="22" fill="url(#scrGrad3)" stroke="#0098ff" stroke-width="3"/>
+    <line x1="34" y1="14" x2="58" y2="14" stroke="#0098ff" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+    <rect x="10" y="26" width="72" height="118" rx="8" fill="#0098ff" opacity="0.10"/>
+    <circle cx="46" cy="158" r="4.5" fill="#0098ff" opacity="0.6"/>
+  </g>
+  <text x="542" y="378" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="18.5" font-weight="700" fill="#0f172a">სმარტფონი</text>
+
+  <!-- Bottom smartplayer Cloud Sync Pill -->
+  <g transform="translate(225, 436)">
+    <rect x="0" y="0" width="230" height="42" rx="21" fill="#ffffff" stroke="#0098ff" stroke-width="2" stroke-opacity="0.45"/>
+    <circle cx="28" cy="21" r="5.5" fill="#0098ff"/>
+    <text x="122" y="27" text-anchor="middle" font-family="'Noto Sans', 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#0070cc">smartplayer • Web</text>
+  </g>
+</svg>

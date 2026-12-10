@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.turbo/
+.cache/
+
+# Secrets & Environment variables (ყველა დონეზე)
+.env
+.env.*
+!.env.example
+
+# SSL keys, SSH keys, certificates & DB dumps
+*.pem
+*.key
+*_key
+*_key.pub
+id_rsa*
+id_ed25519*
+deploy/synology-backup/synology_backup_key*
+*.crt
+*.p12
+*.sql
+*.sql.gz
+*.dump
+
+# Local storage & Docker data volumes
+uploads/
+minio-data/
+postgres-data/
+redis-data/
+deploy/**/data/
+
+# Unused raw media drafts & video binaries (მედია იტვირთება MinIO-დან)
+apps/frontend/public/images/\[Originals\]/
+apps/frontend/public/video1/
+*.mp4
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

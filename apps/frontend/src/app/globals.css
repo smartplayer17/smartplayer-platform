@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap");
+
+:root {
+  --sp-blue: #0098ff;
+  --sp-blue-dark: #0077d6;
+  --sp-blue-light: #e7f5ff;
+  --sp-dark-nav: #14161f;
+  --sp-dark-hero: #1e212b;
+  --sp-dark-card: #222632;
+  --sp-gray-bg: #f4f6f9;
+  --sp-black: #0f172a;
+  --sp-white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Noto Sans Georgian", "Noto Sans", Arial, sans-serif;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  overflow-x: hidden;
+  font-family: "Noto Sans Georgian", "Noto Sans", Arial, sans-serif;
+}
+
+.sp-container {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+  width: 100%;
+}
+
+.sp-btn-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+
+.sp-btn-primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 54px !important;
+  padding: 0 28px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #0098ff 0%, #0077d6 100%) !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 10px 24px -6px rgba(0, 152, 255, 0.5) !important;
+  transition: all 0.2s ease !important;
+  border: 2px solid transparent !important;
+}
+
+.sp-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -6px rgba(0, 152, 255, 0.65) !important;
+  filter: brightness(1.06);
+}
+
+.sp-btn-secondary-dark {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 54px !important;
+  padding: 0 28px !important;
+  border-radius: 14px !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 2px solid rgba(255, 255, 255, 0.75) !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  transition: all 0.2s ease !important;
+}
+
+.sp-btn-secondary-dark:hover {
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0098ff !important;
+  transform: translateY(-2px);
+}
+
+.sp-pill-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.sp-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 42px !important;
+  padding: 8px 18px !important;
+  margin: 2px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  border: 1.5px solid rgba(0, 152, 255, 0.32) !important;
+  background-color: #f5faff !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03) !important;
+  transition: all 0.2s ease !important;
+}
+
+.sp-pill:hover {
+  border-color: #0098ff !important;
+  background-color: #e7f5ff !important;
+  color: #0077d6 !important;
+  transform: translateY(-1px);
+}
+
+.sp-pill-active {
+  background: linear-gradient(135deg, #0098ff 0%, #0077d6 100%) !important;
+  border-color: #0098ff !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 8px 20px -6px rgba(0, 152, 255, 0.55) !important;
+}
+
+.sp-hero-bg {
+  background: radial-gradient(circle at 20% 25%, rgba(0, 152, 255, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, #161922 0%, #232734 55%, #141720 100%);
+}
+
+.sp-card-elevated {
+  background-color: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 152, 255, 0.16);
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.1);
+}

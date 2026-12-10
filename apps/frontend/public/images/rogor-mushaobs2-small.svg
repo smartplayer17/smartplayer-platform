@@ -1,0 +1,278 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 565" width="380" height="185">
+  <defs>
+    <linearGradient id="outerBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f2f8ff"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f9ff"/>
+      <stop offset="100%" stop-color="#e5f2ff"/>
+    </linearGradient>
+    <linearGradient id="scrGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d8edff"/>
+    </linearGradient>
+    <filter id="softShadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#005599" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0077d6"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas Background -->
+  <rect x="4" y="4" width="1152" height="557" rx="22" fill="url(#outerBg)" stroke="#0098ff" stroke-width="2" stroke-opacity="0.28"/>
+
+  <!-- Centered Title (Strictly within diagram bounds, without 02 badge) -->
+  <text x="580" y="46" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="25" font-weight="700" fill="#0f172a">რამდენიმე ობიექტის შემთხვევაში</text>
+  <line x1="180" y1="68" x2="980" y2="68" stroke="#0098ff" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- 3 Facility Blocks Row -->
+  <g transform="translate(20, 84)">
+        <!-- Facility Card 1 -->
+    <rect x="0" y="0" width="360" height="310" rx="16" fill="url(#cardBg)" stroke="#0098ff" stroke-width="2" stroke-opacity="0.45" filter="url(#softShadow)"/>
+    <line x1="35" y1="16" x2="325" y2="16" stroke="#0098ff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7"/>
+
+    <!-- Internal dashed bus -->
+    <g stroke="#0098ff" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.25" fill="none">
+      <line x1="92" y1="35" x2="92" y2="290"/>
+      <line x1="265" y1="45" x2="265" y2="280"/>
+    </g>
+
+    <!-- L1: ელ. საფასარები (5 small tags) -->
+    <g transform="translate(22, 28)">
+      <rect x="0"   y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="29"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="58"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="87"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="116" y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+    </g>
+    <path d="M 26 47 Q 26 52 33 52 L 85 52 Q 91 52 91 57 Q 91 52 97 52 L 149 52 Q 156 52 156 47" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="69" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ელ. საფასარები</text>
+
+    <!-- L2: დისპლეები (3 medium screens) -->
+    <g transform="translate(22, 82)">
+      <rect x="0"  y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="49" y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="98" y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+    </g>
+    <path d="M 28 112 Q 28 117 35 117 L 85 117 Q 91 117 91 122 Q 91 117 97 117 L 147 117 Q 154 117 154 112" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="134" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">დისპლეები</text>
+
+    <!-- L3: ინტერაქტიული ეკრანები (2 wide touchscreens) -->
+    <g transform="translate(22, 148)">
+      <rect x="0"  y="0" width="64" height="23" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="32" cy="11.5" r="3.5" fill="#0098ff" opacity="0.45"/>
+      <rect x="74" y="0" width="64" height="23" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="106" cy="11.5" r="3.5" fill="#0098ff" opacity="0.45"/>
+    </g>
+    <path d="M 32 175 Q 32 180 39 180 L 85 180 Q 91 180 91 185 Q 91 180 97 180 L 143 180 Q 150 180 150 175" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="197" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ინტერაქტიული ეკრანები</text>
+
+    <!-- L4: ბარის მენიუები (5 vertical menu boards) -->
+    <g transform="translate(22, 212)">
+      <rect x="0"   y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="29.5" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="59"  y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="88.5" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="118" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+    </g>
+    <path d="M 28 248 Q 28 253 35 253 L 85 253 Q 91 253 91 258 Q 91 253 97 253 L 147 253 Q 154 253 154 248" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="271" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ბარის მენიუები</text>
+
+    <!-- R1: სალაროს ზონის ეკრანები (2 portrait screens) -->
+    <g transform="translate(226, 28)">
+      <rect x="0"  y="0" width="32" height="42" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="46" y="0" width="32" height="42" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+    </g>
+    <path d="M 234 74 Q 234 79 240 79 L 259 79 Q 265 79 265 84 Q 265 79 271 79 L 290 79 Q 296 79 296 74" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="265" y="96" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">სალაროს ზონის</text>
+    <text x="265" y="108" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">ეკრანები</text>
+
+    <!-- R2: თვითმომსახურების სალაროები (2 tall totems) -->
+    <g transform="translate(232, 118)">
+      <rect x="0"  y="0" width="23" height="54" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="11.5" cy="46" r="2" fill="#0098ff" opacity="0.6"/>
+      <rect x="43" y="0" width="23" height="54" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="54.5" cy="46" r="2" fill="#0098ff" opacity="0.6"/>
+    </g>
+    <path d="M 238 176 Q 238 181 244 181 L 259 181 Q 265 181 265 186 Q 265 181 271 181 L 286 181 Q 292 181 292 176" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="265" y="198" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">თვითმომსახურების</text>
+    <text x="265" y="210" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">სალაროები</text>
+
+    <!-- R3: გარე LED ეკრანი (1 wide panoramic rectangle) -->
+    <g transform="translate(192, 224)">
+      <rect x="0" y="0" width="146" height="28" rx="4.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.9"/>
+    </g>
+    <text x="265" y="268" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">გარე LED ეკრანი</text>
+  </g>
+  <g transform="translate(400, 84)">
+        <!-- Facility Card 2 -->
+    <rect x="0" y="0" width="360" height="310" rx="16" fill="url(#cardBg)" stroke="#0098ff" stroke-width="2" stroke-opacity="0.45" filter="url(#softShadow)"/>
+    <line x1="35" y1="16" x2="325" y2="16" stroke="#0098ff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7"/>
+
+    <!-- Internal dashed bus -->
+    <g stroke="#0098ff" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.25" fill="none">
+      <line x1="92" y1="35" x2="92" y2="290"/>
+      <line x1="265" y1="45" x2="265" y2="280"/>
+    </g>
+
+    <!-- L1: ელ. საფასარები (5 small tags) -->
+    <g transform="translate(22, 28)">
+      <rect x="0"   y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="29"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="58"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="87"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="116" y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+    </g>
+    <path d="M 26 47 Q 26 52 33 52 L 85 52 Q 91 52 91 57 Q 91 52 97 52 L 149 52 Q 156 52 156 47" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="69" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ელ. საფასარები</text>
+
+    <!-- L2: დისპლეები (3 medium screens) -->
+    <g transform="translate(22, 82)">
+      <rect x="0"  y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="49" y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="98" y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+    </g>
+    <path d="M 28 112 Q 28 117 35 117 L 85 117 Q 91 117 91 122 Q 91 117 97 117 L 147 117 Q 154 117 154 112" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="134" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">დისპლეები</text>
+
+    <!-- L3: ინტერაქტიული ეკრანები (2 wide touchscreens) -->
+    <g transform="translate(22, 148)">
+      <rect x="0"  y="0" width="64" height="23" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="32" cy="11.5" r="3.5" fill="#0098ff" opacity="0.45"/>
+      <rect x="74" y="0" width="64" height="23" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="106" cy="11.5" r="3.5" fill="#0098ff" opacity="0.45"/>
+    </g>
+    <path d="M 32 175 Q 32 180 39 180 L 85 180 Q 91 180 91 185 Q 91 180 97 180 L 143 180 Q 150 180 150 175" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="197" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ინტერაქტიული ეკრანები</text>
+
+    <!-- L4: ბარის მენიუები (5 vertical menu boards) -->
+    <g transform="translate(22, 212)">
+      <rect x="0"   y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="29.5" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="59"  y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="88.5" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="118" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+    </g>
+    <path d="M 28 248 Q 28 253 35 253 L 85 253 Q 91 253 91 258 Q 91 253 97 253 L 147 253 Q 154 253 154 248" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="271" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ბარის მენიუები</text>
+
+    <!-- R1: სალაროს ზონის ეკრანები (2 portrait screens) -->
+    <g transform="translate(226, 28)">
+      <rect x="0"  y="0" width="32" height="42" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="46" y="0" width="32" height="42" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+    </g>
+    <path d="M 234 74 Q 234 79 240 79 L 259 79 Q 265 79 265 84 Q 265 79 271 79 L 290 79 Q 296 79 296 74" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="265" y="96" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">სალაროს ზონის</text>
+    <text x="265" y="108" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">ეკრანები</text>
+
+    <!-- R2: თვითმომსახურების სალაროები (2 tall totems) -->
+    <g transform="translate(232, 118)">
+      <rect x="0"  y="0" width="23" height="54" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="11.5" cy="46" r="2" fill="#0098ff" opacity="0.6"/>
+      <rect x="43" y="0" width="23" height="54" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="54.5" cy="46" r="2" fill="#0098ff" opacity="0.6"/>
+    </g>
+    <path d="M 238 176 Q 238 181 244 181 L 259 181 Q 265 181 265 186 Q 265 181 271 181 L 286 181 Q 292 181 292 176" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="265" y="198" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">თვითმომსახურების</text>
+    <text x="265" y="210" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">სალაროები</text>
+
+    <!-- R3: გარე LED ეკრანი (1 wide panoramic rectangle) -->
+    <g transform="translate(192, 224)">
+      <rect x="0" y="0" width="146" height="28" rx="4.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.9"/>
+    </g>
+    <text x="265" y="268" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">გარე LED ეკრანი</text>
+  </g>
+  <g transform="translate(780, 84)">
+        <!-- Facility Card 3 -->
+    <rect x="0" y="0" width="360" height="310" rx="16" fill="url(#cardBg)" stroke="#0098ff" stroke-width="2" stroke-opacity="0.45" filter="url(#softShadow)"/>
+    <line x1="35" y1="16" x2="325" y2="16" stroke="#0098ff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7"/>
+
+    <!-- Internal dashed bus -->
+    <g stroke="#0098ff" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.25" fill="none">
+      <line x1="92" y1="35" x2="92" y2="290"/>
+      <line x1="265" y1="45" x2="265" y2="280"/>
+    </g>
+
+    <!-- L1: ელ. საფასარები (5 small tags) -->
+    <g transform="translate(22, 28)">
+      <rect x="0"   y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="29"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="58"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="87"  y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="116" y="0" width="22" height="15" rx="3" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+    </g>
+    <path d="M 26 47 Q 26 52 33 52 L 85 52 Q 91 52 91 57 Q 91 52 97 52 L 149 52 Q 156 52 156 47" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="69" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ელ. საფასარები</text>
+
+    <!-- L2: დისპლეები (3 medium screens) -->
+    <g transform="translate(22, 82)">
+      <rect x="0"  y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="49" y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="98" y="0" width="40" height="26" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+    </g>
+    <path d="M 28 112 Q 28 117 35 117 L 85 117 Q 91 117 91 122 Q 91 117 97 117 L 147 117 Q 154 117 154 112" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="134" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">დისპლეები</text>
+
+    <!-- L3: ინტერაქტიული ეკრანები (2 wide touchscreens) -->
+    <g transform="translate(22, 148)">
+      <rect x="0"  y="0" width="64" height="23" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="32" cy="11.5" r="3.5" fill="#0098ff" opacity="0.45"/>
+      <rect x="74" y="0" width="64" height="23" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="106" cy="11.5" r="3.5" fill="#0098ff" opacity="0.45"/>
+    </g>
+    <path d="M 32 175 Q 32 180 39 180 L 85 180 Q 91 180 91 185 Q 91 180 97 180 L 143 180 Q 150 180 150 175" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="197" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ინტერაქტიული ეკრანები</text>
+
+    <!-- L4: ბარის მენიუები (5 vertical menu boards) -->
+    <g transform="translate(22, 212)">
+      <rect x="0"   y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="29.5" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="59"  y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="88.5" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+      <rect x="118" y="0" width="20" height="32" rx="3.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.6"/>
+    </g>
+    <path d="M 28 248 Q 28 253 35 253 L 85 253 Q 91 253 91 258 Q 91 253 97 253 L 147 253 Q 154 253 154 248" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="91" y="271" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ბარის მენიუები</text>
+
+    <!-- R1: სალაროს ზონის ეკრანები (2 portrait screens) -->
+    <g transform="translate(226, 28)">
+      <rect x="0"  y="0" width="32" height="42" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <rect x="46" y="0" width="32" height="42" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+    </g>
+    <path d="M 234 74 Q 234 79 240 79 L 259 79 Q 265 79 265 84 Q 265 79 271 79 L 290 79 Q 296 79 296 74" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="265" y="96" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">სალაროს ზონის</text>
+    <text x="265" y="108" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">ეკრანები</text>
+
+    <!-- R2: თვითმომსახურების სალაროები (2 tall totems) -->
+    <g transform="translate(232, 118)">
+      <rect x="0"  y="0" width="23" height="54" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="11.5" cy="46" r="2" fill="#0098ff" opacity="0.6"/>
+      <rect x="43" y="0" width="23" height="54" rx="4" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.8"/>
+      <circle cx="54.5" cy="46" r="2" fill="#0098ff" opacity="0.6"/>
+    </g>
+    <path d="M 238 176 Q 238 181 244 181 L 259 181 Q 265 181 265 186 Q 265 181 271 181 L 286 181 Q 292 181 292 176" fill="none" stroke="#0098ff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="265" y="198" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">თვითმომსახურების</text>
+    <text x="265" y="210" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#0f172a">სალაროები</text>
+
+    <!-- R3: გარე LED ეკრანი (1 wide panoramic rectangle) -->
+    <g transform="translate(192, 224)">
+      <rect x="0" y="0" width="146" height="28" rx="4.5" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="1.9"/>
+    </g>
+    <text x="265" y="268" text-anchor="middle" font-family="'Noto Sans Georgian', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">გარე LED ეკრანი</text>
+  </g>
+
+  <!-- 3 Connection Arrows from Central smartplayer to the 3 Facilities -->
+  <line x1="435" y1="502" x2="215" y2="406" stroke="#0077d6" stroke-width="2.6" marker-end="url(#arrowBlue)"/>
+  <line x1="580" y1="466" x2="580" y2="406" stroke="#0077d6" stroke-width="2.6" marker-end="url(#arrowBlue)"/>
+  <line x1="725" y1="502" x2="945" y2="406" stroke="#0077d6" stroke-width="2.6" marker-end="url(#arrowBlue)"/>
+
+  <!-- Bottom Central Controller: smartplayer -->
+  <g transform="translate(445, 469)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="270" height="72" rx="14" fill="url(#cardBg)" stroke="#0098ff" stroke-width="2" stroke-opacity="0.45"/>
+    <rect x="18" y="13" width="84" height="46" rx="9" fill="url(#scrGrad)" stroke="#0098ff" stroke-width="3"/>
+    <line x1="102" y1="36" x2="118" y2="36" stroke="#0098ff" stroke-width="2" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+    <text x="122" y="44" font-family="'Noto Sans', 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#0070cc">smartplayer</text>
+  </g>
+</svg>
