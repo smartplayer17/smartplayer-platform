@@ -22,7 +22,8 @@ coverage/
 *_key.pub
 id_rsa*
 id_ed25519*
-deploy/synology-backup/synology_backup_key*
+deploy/synology-backup/synology_backup_key
+deploy/synology-backup/synology-backup-kit.zip*
 *.crt
 *.p12
 *.sql
