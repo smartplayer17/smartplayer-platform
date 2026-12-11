@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { IsEmail, IsEnum, IsOptional, IsString } from "class-validator";
 import {
   Locale,
@@ -21,7 +22,7 @@ import {
 } from "@prisma/client";
 import type { Request } from "express";
 import { PrismaService } from "../../prisma/prisma.module";
-import { MailService, TurnstileService } from "../../common/common.module";
+import { escapeHtml, MailService, TurnstileService } from "../../common/common.module";
 import { AuthModule, JwtAuthGuard, Roles, RolesGuard } from "../auth/auth.module";
 
 export class ApplyPartnerDto {
@@ -107,12 +108,12 @@ export class PartnersService {
       html: `
         <div style="font-family:sans-serif;max-width:600px;padding:20px;border:1px solid #e7f5ff;border-radius:12px;">
           <h2 style="color:#0098ff;">ახალი პარტნიორული განაცხადი</h2>
-          <p><strong>კომპანია:</strong> ${dto.companyName} (ს/კ: ${dto.taxId || "—"})</p>
-          <p><strong>სფერო:</strong> ${dto.businessType}</p>
-          <p><strong>საკონტაქტო პირი:</strong> ${dto.contactPerson}</p>
-          <p><strong>ელ-ფოსტა:</strong> ${dto.email} | <strong>ტელეფონი:</strong> ${dto.phone}</p>
-          <p><strong>ვებსაიტი:</strong> ${dto.website || "—"}</p>
-          <p><strong>შეტყობინება:</strong> ${dto.message || "—"}</p>
+          <p><strong>კომპანია:</strong> ${escapeHtml(dto.companyName)} (ს/კ: ${escapeHtml(dto.taxId) || "—"})</p>
+          <p><strong>სფერო:</strong> ${escapeHtml(dto.businessType)}</p>
+          <p><strong>საკონტაქტო პირი:</strong> ${escapeHtml(dto.contactPerson)}</p>
+          <p><strong>ელ-ფოსტა:</strong> ${escapeHtml(dto.email)} | <strong>ტელეფონი:</strong> ${escapeHtml(dto.phone)}</p>
+          <p><strong>ვებსაიტი:</strong> ${escapeHtml(dto.website) || "—"}</p>
+          <p><strong>შეტყობინება:</strong> ${escapeHtml(dto.message) || "—"}</p>
         </div>
       `,
     });
@@ -143,6 +144,7 @@ export class PartnersController {
   constructor(private readonly partnersService: PartnersService) {}
 
   @Post("apply")
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @ApiOperation({ summary: "საჯარო: პარტნიორული პროგრამის განაცხადის გაგზავნა" })
   async apply(@Body() dto: ApplyPartnerDto, @Req() req: Request) {
     const data = await this.partnersService.apply(dto, req.ip);

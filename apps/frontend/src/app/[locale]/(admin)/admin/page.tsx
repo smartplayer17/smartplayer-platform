@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import {
   apiFetch,
   getApiBaseUrl,
-  getStoredToken,
   setStoredToken,
   uploadAdminMedia,
   type HeroSlideOverride,
@@ -247,12 +246,10 @@ export default function AdminDashboardPage() {
   >([]);
 
   const downloadExport = async (format: "xlsx" | "csv") => {
-    const token = getStoredToken();
     const res = await fetch(
       `${getApiBaseUrl()}/leads/admin/export?format=${format}`,
       {
         credentials: "include",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
       }
     );
     const blob = await res.blob();
@@ -387,14 +384,14 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     setLoginError(null);
     try {
-      const res = await apiFetch<{
+      await apiFetch<{
         ok: boolean;
-        data: { accessToken: string; user: AdminUser };
+        data: { user: AdminUser };
       }>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      setStoredToken(res.data.accessToken);
+      setStoredToken(null);
       await refreshAll();
     } catch (err) {
       setLoginError(

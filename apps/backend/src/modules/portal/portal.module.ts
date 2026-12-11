@@ -32,7 +32,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.module";
-import { MailService } from "../../common/common.module";
+import { escapeHtml, MailService } from "../../common/common.module";
 import {
   AuthModule,
   CurrentUser,
@@ -249,11 +249,11 @@ export class PortalService {
       html: `
         <div style="font-family:sans-serif;max-width:600px;padding:20px;border:1px solid #e7f5ff;border-radius:12px;">
           <h2 style="color:#0098ff;">ახალი ტექნიკური მხარდაჭერის თიქეთი #${ticket.ticketNumber}</h2>
-          <p><strong>კომპანია:</strong> ${ticket.company.name}</p>
-          <p><strong>პრიორიტეტი:</strong> ${ticket.priority}</p>
-          <p><strong>ეკრანის ლოკაცია:</strong> ${dto.screenLocation || "—"}</p>
-          <p><strong>OS პლატფორმა:</strong> ${dto.osPlatform || "—"}</p>
-          <p><strong>აღწერა:</strong><br/>${dto.message}</p>
+          <p><strong>კომპანია:</strong> ${escapeHtml(ticket.company.name)}</p>
+          <p><strong>პრიორიტეტი:</strong> ${escapeHtml(ticket.priority)}</p>
+          <p><strong>ეკრანის ლოკაცია:</strong> ${escapeHtml(dto.screenLocation) || "—"}</p>
+          <p><strong>OS პლატფორმა:</strong> ${escapeHtml(dto.osPlatform) || "—"}</p>
+          <p><strong>აღწერა:</strong><br/>${escapeHtml(dto.message)}</p>
         </div>
       `,
     });
@@ -314,7 +314,10 @@ export class PortalService {
     const isStaff = (
       [UserRole.SUPER_ADMIN, UserRole.SALES_MANAGER] as UserRole[]
     ).includes(user.role);
-    if (!isStaff && inv.companyId !== user.companyId) {
+    if (
+      !isStaff &&
+      (inv.companyId !== user.companyId || user.role === UserRole.CLIENT_MEMBER)
+    ) {
       throw new ForbiddenException("დოკუმენტზე წვდომა აკრძალულია.");
     }
 
@@ -325,11 +328,21 @@ export class PortalService {
         ? "მიღება-ჩაბარების აქტი / ACT"
         : "ინვოისი / INVOICE";
 
+    const safeInvoiceNumber = escapeHtml(inv.invoiceNumber);
+    const safeCompanyName = escapeHtml(inv.company.name);
+    const safeTaxId = escapeHtml(inv.company.taxId) || "—";
+    const safeAddress = escapeHtml(inv.company.address);
+    const safeStatus = escapeHtml(inv.status);
+    const safeDescription =
+      escapeHtml(inv.description) ||
+      "SmartPlayer B2B ციფრული ეკრანების პლატფორმის მომსახურება";
+    const safeCurrency = escapeHtml(inv.currency);
+
     return `<!DOCTYPE html>
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
-  <title>${inv.invoiceNumber} — SmartPlayer.ge</title>
+  <title>${safeInvoiceNumber} — SmartPlayer.ge</title>
   <style>
     body { font-family: 'Noto Sans Georgian', Arial, sans-serif; max-width: 820px; margin: 32px auto; color: #0f172a; padding: 24px; }
     .hdr { display: flex; justify-content: space-between; border-bottom: 3px solid #0098ff; padding-bottom: 16px; }
@@ -350,20 +363,20 @@ export class PortalService {
     </div>
     <div style="text-align:right;">
       <span class="badge">${docLabel}</span>
-      <h2 style="margin:8px 0 0;">#${inv.invoiceNumber}</h2>
+      <h2 style="margin:8px 0 0;">#${safeInvoiceNumber}</h2>
     </div>
   </div>
   <div style="margin-top:24px;display:flex;justify-content:space-between;">
     <div>
       <strong>მიმღები კომპანია:</strong><br/>
-      ${inv.company.name}<br/>
-      ს/კ: ${inv.company.taxId || "—"}<br/>
-      ${inv.company.address || ""}
+      ${safeCompanyName}<br/>
+      ს/კ: ${safeTaxId}<br/>
+      ${safeAddress}
     </div>
     <div style="text-align:right;">
       <strong>გამოწერის თარიღი:</strong> ${inv.issuedAt.toISOString().slice(0, 10)}<br/>
       <strong>გადახდის ვადა:</strong> ${inv.dueAt.toISOString().slice(0, 10)}<br/>
-      <strong>სტატუსი:</strong> ${inv.status}
+      <strong>სტატუსი:</strong> ${safeStatus}
     </div>
   </div>
   <table>
@@ -376,9 +389,9 @@ export class PortalService {
     </thead>
     <tbody>
       <tr>
-        <td>${inv.description || "SmartPlayer B2B ციფრული ეკრანების პლატფორმის მომსახურება"}</td>
-        <td>${inv.currency}</td>
-        <td><strong>${Number(inv.amount).toFixed(2)} ${inv.currency}</strong></td>
+        <td>${safeDescription}</td>
+        <td>${safeCurrency}</td>
+        <td><strong>${Number(inv.amount).toFixed(2)} ${safeCurrency}</strong></td>
       </tr>
     </tbody>
   </table>
@@ -440,7 +453,7 @@ export class PortalService {
         await this.mailService.sendEmail({
           to: lic.company.contactEmail,
           subject: `SmartPlayer.ge — ლიცენზიის (${lic.licenseCode}) ვადა იწურება ${daysLeft} დღეში`,
-          html: `<p>გაცნობებთ, რომ კომპანიის <strong>${lic.company.name}</strong> ლიცენზიას (${lic.screenCount} ეკრანი) ვადა გასდის ${lic.expiresAt.toISOString().slice(0, 10)}-ში.</p>`,
+          html: `<p>გაცნობებთ, რომ კომპანიის <strong>${escapeHtml(lic.company.name)}</strong> ლიცენზიას (${lic.screenCount} ეკრანი) ვადა გასდის ${lic.expiresAt.toISOString().slice(0, 10)}-ში.</p>`,
         });
         await this.prisma.license.update({
           where: { id: lic.id },

@@ -15,13 +15,20 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { IsEmail, IsEnum, IsObject, IsOptional, IsString } from "class-validator";
 import { LeadStatus, LeadType, Locale, UserRole } from "@prisma/client";
 import type { Request, Response } from "express";
+import { randomBytes } from "crypto";
 import bcrypt from "bcrypt";
 import ExcelJS from "exceljs";
 import { PrismaService } from "../../prisma/prisma.module";
-import { AuditService, MailService, TurnstileService } from "../../common/common.module";
+import {
+  AuditService,
+  escapeHtml,
+  MailService,
+  TurnstileService,
+} from "../../common/common.module";
 import {
   AuthModule,
   CurrentUser,
@@ -123,17 +130,15 @@ export class LeadsService {
       html: `
         <div style="font-family:sans-serif;max-width:600px;padding:20px;border:1px solid #e7f5ff;border-radius:12px;">
           <h2 style="color:#0098ff;margin-top:0;">ახალი B2B ლიდი / კონსულტაციის მოთხოვნა</h2>
-          <p><strong>ტიპი:</strong> ${dto.type}</p>
-          <p><strong>სახელი:</strong> ${dto.name}</p>
-          <p><strong>კომპანია:</strong> ${dto.companyName || "—"}</p>
-          <p><strong>ელ-ფოსტა:</strong> ${dto.email}</p>
-          <p><strong>ტელეფონი:</strong> ${dto.phone}</p>
+          <p><strong>ტიპი:</strong> ${escapeHtml(dto.type)}</p>
+          <p><strong>სახელი:</strong> ${escapeHtml(dto.name)}</p>
+          <p><strong>კომპანია:</strong> ${escapeHtml(dto.companyName) || "—"}</p>
+          <p><strong>ელ-ფოსტა:</strong> ${escapeHtml(dto.email)}</p>
+          <p><strong>ტელეფონი:</strong> ${escapeHtml(dto.phone)}</p>
           ${
             dto.quizAnswers
-              ? `<h4>6-ბიჯიანი კითხვარის პასუხები:</h4><pre style="background:#f4f9ff;padding:12px;border-radius:8px;">${JSON.stringify(
-                  dto.quizAnswers,
-                  null,
-                  2
+              ? `<h4>6-ბიჯიანი კითხვარის პასუხები:</h4><pre style="background:#f4f9ff;padding:12px;border-radius:8px;">${escapeHtml(
+                  JSON.stringify(dto.quizAnswers, null, 2)
                 )}</pre>`
               : ""
           }
@@ -148,8 +153,8 @@ export class LeadsService {
         ? "SmartPlayer.ge — Your request has been received"
         : "SmartPlayer.ge — თქვენი მოთხოვნა მიღებულია",
       html: isEn
-        ? `<p>Hello ${dto.name},</p><p>Thank you for contacting SmartPlayer.ge. Our B2B specialist will contact you shortly.</p>`
-        : `<p>გამარჯობა ${dto.name},</p><p>თქვენი მონაცემები მიღებულია. ჩვენი B2B სპეციალისტი მალე დაგიკავშირდებათ.</p>`,
+        ? `<p>Hello ${escapeHtml(dto.name)},</p><p>Thank you for contacting SmartPlayer.ge. Our B2B specialist will contact you shortly.</p>`
+        : `<p>გამარჯობა ${escapeHtml(dto.name)},</p><p>თქვენი მონაცემები მიღებულია. ჩვენი B2B სპეციალისტი მალე დაგიკავშირდებათ.</p>`,
     });
 
     if (sentToTeam) {
@@ -201,7 +206,8 @@ export class LeadsService {
     const lead = await this.prisma.lead.findUnique({ where: { id: leadId } });
     if (!lead) throw new NotFoundException("ლიდი ვერ მოიძებნა.");
 
-    const tempPassword = dto.tempPassword || "SmartClient2026!";
+    const tempPassword =
+      dto.tempPassword?.trim() || `SP-${randomBytes(9).toString("base64url")}`;
     const passwordHash = await bcrypt.hash(tempPassword, 10);
 
     const company = await this.prisma.company.create({
@@ -295,6 +301,7 @@ export class LeadsController {
   constructor(private readonly leadsService: LeadsService) {}
 
   @Post()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @ApiOperation({ summary: "საჯარო: ახალი B2B ლიდის / კითხვარის დაფიქსირება" })
   async create(@Body() dto: CreateLeadDto, @Req() req: Request) {
     const lead = await this.leadsService.createLead(dto, req.ip);

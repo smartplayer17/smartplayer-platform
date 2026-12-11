@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { apiFetch, getApiBaseUrl, getStoredToken, setStoredToken } from "@/lib/api";
+import { apiFetch, getApiBaseUrl, setStoredToken } from "@/lib/api";
 import { BrandLogo } from "@/components/BrandLogo";
 
 interface PortalUser {
@@ -128,14 +128,14 @@ export default function ClientPortalPage() {
     e.preventDefault();
     setAuthError(null);
     try {
-      const res = await apiFetch<{
+      await apiFetch<{
         ok: boolean;
-        data: { accessToken: string; user: PortalUser };
+        data: { user: PortalUser };
       }>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      setStoredToken(res.data.accessToken);
+      setStoredToken(null);
       await loadPortalData();
     } catch (err) {
       setAuthError(
@@ -193,12 +193,10 @@ export default function ClientPortalPage() {
   };
 
   const openPrintableInvoice = async (invoiceId: string) => {
-    const token = getStoredToken();
     const res = await fetch(
       `${getApiBaseUrl()}/portal/invoices/${invoiceId}/print`,
       {
         credentials: "include",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
       }
     );
     const html = await res.text();

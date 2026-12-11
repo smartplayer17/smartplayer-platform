@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Injectable,
   Module,
@@ -21,7 +22,60 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { MediaCategory, UserRole } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.module";
-import { AuthModule, JwtAuthGuard, Roles, RolesGuard } from "../auth/auth.module";
+import {
+  AuthModule,
+  CurrentUser,
+  JwtAuthGuard,
+  JwtPayload,
+  Roles,
+  RolesGuard,
+} from "../auth/auth.module";
+
+const ALLOWED_PUBLIC_MIME = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "video/mp4",
+  "video/webm",
+  "application/pdf",
+]);
+
+const ALLOWED_PUBLIC_EXT = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".mp4",
+  ".webm",
+  ".pdf",
+]);
+
+const ALLOWED_PRIVATE_MIME = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+const ALLOWED_PRIVATE_EXT = new Set([".pdf", ".jpg", ".jpeg", ".png", ".webp"]);
+
+function assertAllowedUpload(fileName: string, mimeType: string, isPrivate = false) {
+  const lowerName = (fileName || "").toLowerCase();
+  const dotIdx = lowerName.lastIndexOf(".");
+  const ext = dotIdx >= 0 ? lowerName.slice(dotIdx) : "";
+  const normalizedMime = (mimeType || "").toLowerCase().split(";")[0].trim();
+
+  const allowedMime = isPrivate ? ALLOWED_PRIVATE_MIME : ALLOWED_PUBLIC_MIME;
+  const allowedExt = isPrivate ? ALLOWED_PRIVATE_EXT : ALLOWED_PUBLIC_EXT;
+
+  if (!allowedMime.has(normalizedMime) || !allowedExt.has(ext)) {
+    throw new BadRequestException(
+      "ფაილის ტიპი აკრძალულია. დაშვებულია მხოლოდ JPG, PNG, WebP, MP4, WebM და PDF ფაილები."
+    );
+  }
+}
 
 interface UploadedMediaFile {
   originalname: string;
@@ -83,6 +137,7 @@ export class MediaService {
   }
 
   async createPresignedUpload(dto: PresignUploadDto) {
+    assertAllowedUpload(dto.fileName, dto.mimeType, Boolean(dto.isPrivate));
     const safeName = dto.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
     const folder = dto.category?.toLowerCase() || "general";
     const fileKey = `${folder}/${Date.now()}-${safeName}`;
@@ -125,6 +180,7 @@ export class MediaService {
     if (!file || !file.buffer) {
       throw new BadRequestException("ფაილი არ არის მიმაგრებული.");
     }
+    assertAllowedUpload(file.originalname, file.mimetype, false);
     const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
     const folder = category.toLowerCase();
     const fileKey = `${folder}/${Date.now()}-${safeName}`;
@@ -156,17 +212,60 @@ export class MediaService {
     });
   }
 
-  async getPrivateDownloadUrl(fileKey: string) {
+  async getPrivateDownloadUrl(fileKey: string, user: JwtPayload) {
+    const cleanedKey = (fileKey || "").trim();
+    if (!cleanedKey || cleanedKey.includes("..") || cleanedKey.startsWith("/")) {
+      throw new BadRequestException("არავალიდური ფაილის გასაღები.");
+    }
+
+    const isStaff = (
+      [
+        UserRole.SUPER_ADMIN,
+        UserRole.SALES_MANAGER,
+        UserRole.SUPPORT_AGENT,
+      ] as UserRole[]
+    ).includes(user.role);
+
+    if (!isStaff) {
+      if (!user.companyId) {
+        throw new ForbiddenException("ამ ფაილზე წვდომა აკრძალულია.");
+      }
+
+      const canSeeBilling = user.role !== UserRole.CLIENT_MEMBER;
+      const [ownedInvoice, ownedAttachment] = await Promise.all([
+        canSeeBilling
+          ? this.prisma.invoice.findFirst({
+              where: { companyId: user.companyId, pdfFileKey: cleanedKey },
+              select: { id: true },
+            })
+          : Promise.resolve(null),
+        this.prisma.ticketMessage.findFirst({
+          where: {
+            attachmentKeys: { has: cleanedKey },
+            ticket: { companyId: user.companyId },
+          },
+          select: { id: true },
+        }),
+      ]);
+
+      if (!ownedInvoice && !ownedAttachment) {
+        throw new ForbiddenException("სხვის პრივატულ დოკუმენტზე წვდომა აკრძალულია.");
+      }
+    }
+
     const command = new GetObjectCommand({
       Bucket: this.privateBucket,
-      Key: fileKey,
+      Key: cleanedKey,
     });
     return getSignedUrl(this.s3, command, { expiresIn: 600 });
   }
 
   async listAssets(category?: MediaCategory) {
     return this.prisma.mediaAsset.findMany({
-      where: category ? { category } : undefined,
+      where: {
+        publicUrl: { not: null },
+        ...(category ? { category } : {}),
+      },
       orderBy: { createdAt: "desc" },
     });
   }
@@ -243,8 +342,11 @@ export class MediaController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: "დაცული PDF დოკუმენტის დროებითი ჩამოსატვირთი ბმული" })
-  async getPrivateDownload(@Query("key") key: string) {
-    const url = await this.mediaService.getPrivateDownloadUrl(key);
+  async getPrivateDownload(
+    @Query("key") key: string,
+    @CurrentUser() user: JwtPayload
+  ) {
+    const url = await this.mediaService.getPrivateDownloadUrl(key, user);
     return { ok: true, data: { url } };
   }
 

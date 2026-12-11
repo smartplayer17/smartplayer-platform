@@ -135,7 +135,6 @@ export const LeadModals: React.FC<LeadModalsProps> = ({
       const res = await apiFetch<{
         ok: boolean;
         data: {
-          accessToken: string;
           user: { role: string };
         };
       }>("/auth/login", {
@@ -146,7 +145,7 @@ export const LeadModals: React.FC<LeadModalsProps> = ({
         }),
       });
 
-      setStoredToken(res.data.accessToken);
+      setStoredToken(null);
       onCloseQuizModal();
 
       const staffRoles = [

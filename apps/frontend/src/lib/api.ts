@@ -11,15 +11,15 @@ export function getApiBaseUrl(): string {
 }
 
 export function getStoredToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem("sp_access_token");
+  if (typeof window !== "undefined") {
+    // მოვაშოროთ ძველი localStorage ტოკენი (ავტორიზაცია მხოლოდ HttpOnly Cookie-ით ხდება)
+    window.localStorage.removeItem("sp_access_token");
+  }
+  return null;
 }
 
-export function setStoredToken(token: string | null) {
-  if (typeof window === "undefined") return;
-  if (token) {
-    window.localStorage.setItem("sp_access_token", token);
-  } else {
+export function setStoredToken(_token: string | null) {
+  if (typeof window !== "undefined") {
     window.localStorage.removeItem("sp_access_token");
   }
 }
@@ -29,14 +29,12 @@ export async function apiFetch<T>(
   options?: RequestInit & { revalidate?: number }
 ): Promise<T> {
   const { revalidate, ...fetchOptions } = options || {};
-  const token = getStoredToken();
 
   const res = await fetch(`${getApiBaseUrl()}${endpoint}`, {
     ...fetchOptions,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(fetchOptions.headers || {}),
     },
     ...(revalidate !== undefined ? { next: { revalidate } } : {}),
@@ -82,7 +80,6 @@ export async function uploadAdminMedia(
   category?: "HERO_SLIDE" | "SECTOR_VIDEO" | "PAGE_IMAGE" | "NEWS_COVER" | "GENERAL",
   sectorKey?: string
 ): Promise<UploadedMediaAsset> {
-  const token = getStoredToken();
   const formData = new FormData();
   formData.append("file", file);
   if (category) formData.append("category", category);
@@ -91,7 +88,6 @@ export async function uploadAdminMedia(
   const res = await fetch(`${getApiBaseUrl()}/media/admin/upload`, {
     method: "POST",
     credentials: "include",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
 

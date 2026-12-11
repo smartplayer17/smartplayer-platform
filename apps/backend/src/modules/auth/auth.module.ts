@@ -18,13 +18,26 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { JwtModule, JwtService } from "@nestjs/jwt";
+import { Throttle } from "@nestjs/throttler";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { IsEmail, IsEnum, IsOptional, IsString, MinLength } from "class-validator";
 import { UserRole } from "@prisma/client";
 import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import { PrismaService } from "../../prisma/prisma.module";
-import { AuditService, MailService } from "../../common/common.module";
+import { AuditService, escapeHtml, MailService } from "../../common/common.module";
+
+function getJwtSecret(
+  envKey: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET",
+  devFallback: string
+): string {
+  const value = process.env[envKey];
+  if (value && value.length >= 16) return value;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`პროდაქშენში სავალდებულოა ${envKey} ცვლადის მითითება.`);
+  }
+  return devFallback;
+}
 
 export const ROLES_KEY = "roles";
 export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);
@@ -63,7 +76,7 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token, {
-        secret: process.env.JWT_ACCESS_SECRET || "dev_access_secret_smartplayer_ge",
+        secret: getJwtSecret("JWT_ACCESS_SECRET", "dev_access_secret_smartplayer_ge"),
       });
       req.user = payload;
       return true;
@@ -165,12 +178,12 @@ export class AuthService {
     };
 
     const accessToken = await this.jwtService.signAsync(payload, {
-      secret: process.env.JWT_ACCESS_SECRET || "dev_access_secret_smartplayer_ge",
+      secret: getJwtSecret("JWT_ACCESS_SECRET", "dev_access_secret_smartplayer_ge"),
       expiresIn: "2h",
     });
 
     const refreshToken = await this.jwtService.signAsync(payload, {
-      secret: process.env.JWT_REFRESH_SECRET || "dev_refresh_secret_smartplayer_ge",
+      secret: getJwtSecret("JWT_REFRESH_SECRET", "dev_refresh_secret_smartplayer_ge"),
       expiresIn: "7d",
     });
 
@@ -220,7 +233,7 @@ export class AuthService {
     let decoded: JwtPayload;
     try {
       decoded = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, {
-        secret: process.env.JWT_REFRESH_SECRET || "dev_refresh_secret_smartplayer_ge",
+        secret: getJwtSecret("JWT_REFRESH_SECRET", "dev_refresh_secret_smartplayer_ge"),
       });
     } catch {
       throw new UnauthorizedException("Refresh ტოკენი არავალიდურია.");
@@ -308,10 +321,10 @@ export class AuthService {
       html: `
         <div style="font-family:sans-serif;max-width:600px;padding:20px;border:1px solid #e7f5ff;border-radius:12px;">
           <h2 style="color:#0098ff;">SmartPlayer.ge — კაბინეტის მონაცემები</h2>
-          <p>გამარჯობა ${created.fullName},</p>
+          <p>გამარჯობა ${escapeHtml(created.fullName)},</p>
           <p>თქვენთვის შეიქმნა ანგარიში პლატფორმაზე SmartPlayer.ge:</p>
-          <p><strong>ელ-ფოსტა:</strong> ${created.email}<br/><strong>დროებითი პაროლი:</strong> ${dto.password}</p>
-          <p><a href="${portalUrl}" style="display:inline-block;padding:10px 20px;background:#0098ff;color:#fff;text-decoration:none;border-radius:8px;">კაბინეტში შესვლა</a></p>
+          <p><strong>ელ-ფოსტა:</strong> ${escapeHtml(created.email)}<br/><strong>დროებითი პაროლი:</strong> ${escapeHtml(dto.password)}</p>
+          <p><a href="${escapeHtml(portalUrl)}" style="display:inline-block;padding:10px 20px;background:#0098ff;color:#fff;text-decoration:none;border-radius:8px;">კაბინეტში შესვლა</a></p>
         </div>
       `,
     });
@@ -330,7 +343,7 @@ export class AuthService {
     await this.mailService.sendEmail({
       to: targetAdmin,
       subject: `[SmartPlayer.ge] პაროლის აღდგენის მოთხოვნა — ${email}`,
-      html: `<p>მომხმარებელმა <strong>${email}</strong> მოითხოვა კაბინეტის პაროლის განახლება.</p>`,
+      html: `<p>მომხმარებელმა <strong>${escapeHtml(email)}</strong> მოითხოვა კაბინეტის პაროლის განახლება.</p>`,
     });
     return { ok: true };
   }
@@ -355,7 +368,7 @@ export class AuthService {
     const nextHash = await bcrypt.hash(dto.newPassword, 10);
     await this.prisma.user.update({
       where: { id: userId },
-      data: { passwordHash: nextHash },
+      data: { passwordHash: nextHash, refreshTokenHash: null },
     });
 
     await this.auditService.log({
@@ -387,17 +400,20 @@ export class AuthController {
       httpOnly: true,
       secure: isHttps,
       sameSite: "lax",
+      path: "/",
       maxAge: 2 * 60 * 60 * 1000,
     });
     res.cookie("sp_refresh_token", refreshToken, {
       httpOnly: true,
       secure: isHttps,
       sameSite: "lax",
+      path: "/",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
   }
 
   @Post("login")
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
   @ApiOperation({ summary: "შესვლა კლიენტის კაბინეტში ან ადმინ-პანელში" })
   async login(
     @Body() dto: LoginDto,
@@ -409,7 +425,6 @@ export class AuthController {
     return {
       ok: true,
       data: {
-        accessToken: result.accessToken,
         user: result.user,
       },
     };
@@ -427,7 +442,6 @@ export class AuthController {
     return {
       ok: true,
       data: {
-        accessToken: result.accessToken,
         user: result.user,
       },
     };
@@ -442,8 +456,8 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response
   ) {
     await this.authService.logout(user.sub);
-    res.clearCookie("sp_access_token");
-    res.clearCookie("sp_refresh_token");
+    res.clearCookie("sp_access_token", { path: "/" });
+    res.clearCookie("sp_refresh_token", { path: "/" });
     return { ok: true };
   }
 
@@ -457,6 +471,7 @@ export class AuthController {
   }
 
   @Post("forgot-password")
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: "პაროლის აღდგენის მოთხოვნა" })
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
     return this.authService.requestPasswordReset(dto.email);
