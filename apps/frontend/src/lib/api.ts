@@ -110,10 +110,17 @@ export async function uploadAdminMedia(
   return json.data;
 }
 
+export function isVideoUrl(url?: string | null): boolean {
+  if (!url) return false;
+  return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url.trim());
+}
+
 export interface PublicSiteSettings {
   show_projects?: boolean;
+  festive_snow?: boolean;
   hero_slides?: HeroSlideOverride[];
   sector_videos?: Record<string, string>;
+  industry_media?: Record<string, string>;
   marketing_widgets?: {
     ga4Id?: string;
     gtmId?: string;

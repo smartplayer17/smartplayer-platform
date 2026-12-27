@@ -8,7 +8,7 @@ import {
   COMPANY_PAGES,
   getPageDataByKey,
 } from "@/data/innerPagesData";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, isVideoUrl } from "@/lib/api";
 import { OsCompatibilitySection } from "./OsCompatibilitySection";
 import { CaseStudiesSlider } from "./CaseStudiesSlider";
 
@@ -47,6 +47,7 @@ interface InnerPageViewProps {
   cmsPageOverride?: CmsPageOverride | null;
   cmsNews?: CmsNewsItem[];
   cmsFaqs?: CmsFaqItem[];
+  industryMedia?: Record<string, string>;
   onNavigate?: (pageKey: string) => void;
   onOpenQuickModal: () => void;
   onOpenQuizModal: () => void;
@@ -59,6 +60,7 @@ export const InnerPageView: React.FC<InnerPageViewProps> = ({
   cmsPageOverride,
   cmsNews,
   cmsFaqs,
+  industryMedia,
   onNavigate,
   onOpenQuickModal,
   onOpenQuizModal,
@@ -155,18 +157,34 @@ export const InnerPageView: React.FC<InnerPageViewProps> = ({
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sp20 border-[10px] border-[#0d0f14] bg-black shadow-sp-screen">
-                  <img
-                    src={cmsPageOverride?.heroImageKey || prodOrSol.heroImage}
-                    alt={prodOrSol.titleAccent}
-                    className="h-full w-full object-cover"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-25"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(0.43turn, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 70%)",
-                    }}
-                  />
+                  {isVideoUrl(cmsPageOverride?.heroImageKey) ? (
+                    <video
+                      key={cmsPageOverride?.heroImageKey || prodOrSol.heroImage}
+                      src={cmsPageOverride?.heroImageKey || ""}
+                      poster={prodOrSol.heroImage}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <img
+                        src={cmsPageOverride?.heroImageKey || prodOrSol.heroImage}
+                        alt={prodOrSol.titleAccent}
+                        className="h-full w-full object-cover"
+                      />
+                      <div
+                        className="pointer-events-none absolute inset-0 opacity-25"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(0.43turn, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 70%)",
+                        }}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -291,6 +309,8 @@ export const InnerPageView: React.FC<InnerPageViewProps> = ({
     const slug = pageKey.replace("industries/", "");
     const ind =
       ALL_INDUSTRIES.find((i) => i.slug === slug) || ALL_INDUSTRIES[0];
+    const activeMediaUrl =
+      industryMedia?.[ind.slug] || cmsPageOverride?.heroImageKey || ind.image;
 
     return (
       <div className="bg-white">
@@ -322,11 +342,25 @@ export const InnerPageView: React.FC<InnerPageViewProps> = ({
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">
                 <div className="overflow-hidden rounded-sp20 border-[10px] border-[#0d0f14] bg-black shadow-sp-screen">
-                  <img
-                    src={cmsPageOverride?.heroImageKey || ind.image}
-                    alt={isGe ? ind.titleGe : ind.titleEn}
-                    className="aspect-[16/10] w-full object-cover"
-                  />
+                  {isVideoUrl(activeMediaUrl) ? (
+                    <video
+                      key={activeMediaUrl}
+                      src={activeMediaUrl}
+                      poster={ind.image}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={activeMediaUrl}
+                      alt={isGe ? ind.titleGe : ind.titleEn}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  )}
                 </div>
               </div>
               <div className="lg:col-span-6">
@@ -429,39 +463,56 @@ export const InnerPageView: React.FC<InnerPageViewProps> = ({
           </p>
 
           <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {ALL_INDUSTRIES.map((ind) => (
-              <div
-                key={ind.slug}
-                onClick={() => goTo(`industries/${ind.slug}`)}
-                className="sp-card-elevated group flex cursor-pointer flex-col justify-between overflow-hidden transition-all hover:-translate-y-1"
-              >
-                <div>
-                  <div className="relative h-[200px] w-full overflow-hidden bg-sp-blue-light">
-                    <img
-                      src={ind.image}
-                      alt={isGe ? ind.titleGe : ind.titleEn}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <span className="absolute right-3 top-3 rounded-md bg-sp-blue px-2.5 py-1 text-xs font-bold text-white">
-                      {ind.kpiValue}
+            {ALL_INDUSTRIES.map((ind) => {
+              const cardMediaUrl = industryMedia?.[ind.slug] || ind.image;
+              const isVideo = isVideoUrl(cardMediaUrl);
+              return (
+                <div
+                  key={ind.slug}
+                  onClick={() => goTo(`industries/${ind.slug}`)}
+                  className="sp-card-elevated group flex cursor-pointer flex-col justify-between overflow-hidden transition-all hover:-translate-y-1"
+                >
+                  <div>
+                    <div className="relative h-[200px] w-full overflow-hidden bg-black">
+                      {isVideo ? (
+                        <video
+                          src={cardMediaUrl}
+                          poster={ind.image}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <img
+                          src={cardMediaUrl}
+                          alt={isGe ? ind.titleGe : ind.titleEn}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      )}
+                      <span className="absolute right-3 top-3 rounded-md bg-sp-blue px-2.5 py-1 text-xs font-bold text-white">
+                        {ind.kpiValue}
+                      </span>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-[20px] font-bold text-black group-hover:text-sp-blue">
+                        {isGe ? ind.titleGe : ind.titleEn}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-black/75">
+                        {isGe ? ind.subtitleGe : ind.subtitleEn}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-6 pb-6">
+                    <span className="text-sm font-semibold text-sp-blue">
+                      {isGe ? "დეტალურად ➞" : "Learn more ➞"}
                     </span>
                   </div>
-                  <div className="p-6">
-                    <h3 className="text-[20px] font-bold text-black group-hover:text-sp-blue">
-                      {isGe ? ind.titleGe : ind.titleEn}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-black/75">
-                      {isGe ? ind.subtitleGe : ind.subtitleEn}
-                    </p>
-                  </div>
                 </div>
-                <div className="px-6 pb-6">
-                  <span className="text-sm font-semibold text-sp-blue">
-                    {isGe ? "დეტალურად ➞" : "Learn more ➞"}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

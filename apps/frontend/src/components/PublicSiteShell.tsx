@@ -31,6 +31,7 @@ interface PublicSiteShellProps {
   cmsFaqs?: CmsFaqItem[];
   heroSlides?: HeroSlideOverride[];
   sectorVideos?: Record<string, string>;
+  industryMedia?: Record<string, string>;
 }
 
 export const PublicSiteShell: React.FC<PublicSiteShellProps> = ({
@@ -42,6 +43,7 @@ export const PublicSiteShell: React.FC<PublicSiteShellProps> = ({
   cmsFaqs,
   heroSlides,
   sectorVideos,
+  industryMedia,
 }) => {
   const router = useRouter();
   const [quickModalOpen, setQuickModalOpen] = useState(false);
@@ -76,6 +78,7 @@ export const PublicSiteShell: React.FC<PublicSiteShellProps> = ({
 
           <IndustriesSection
             locale={locale}
+            industryMedia={industryMedia}
             onOpenQuickModal={() => setQuickModalOpen(true)}
             onNavigate={handleNavigate}
           />
@@ -108,6 +111,7 @@ export const PublicSiteShell: React.FC<PublicSiteShellProps> = ({
           cmsPageOverride={cmsPageOverride}
           cmsNews={cmsNews}
           cmsFaqs={cmsFaqs}
+          industryMedia={industryMedia}
           onOpenQuickModal={() => setQuickModalOpen(true)}
           onOpenQuizModal={() => setQuizModalOpen(true)}
         />

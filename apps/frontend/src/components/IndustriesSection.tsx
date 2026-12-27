@@ -2,21 +2,26 @@
 
 import React, { useState } from "react";
 import { Locale, TRANSLATIONS } from "@/i18n/translations";
+import { isVideoUrl } from "@/lib/api";
 
 interface IndustriesSectionProps {
   locale: Locale;
+  industryMedia?: Record<string, string>;
   onOpenQuickModal: () => void;
   onNavigate?: (pageKey: string) => void;
 }
 
 export const IndustriesSection: React.FC<IndustriesSectionProps> = ({
   locale,
+  industryMedia,
   onOpenQuickModal,
   onNavigate,
 }) => {
   const t = TRANSLATIONS[locale].industries;
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndustry = t.items[activeIndex] || t.items[0];
+  const activeMediaUrl =
+    industryMedia?.[activeIndustry.slug] || activeIndustry.image;
 
   return (
     <section id="industries" className="bg-white py-16 lg:py-20">
@@ -104,12 +109,26 @@ export const IndustriesSection: React.FC<IndustriesSectionProps> = ({
           <div className="lg:col-span-6">
             <div className="sp-card-elevated overflow-hidden p-3.5">
               <div className="relative aspect-[5/3] w-full overflow-hidden rounded-sp15 bg-sp-blue-light">
-                <img
-                  key={activeIndustry.id}
-                  src={activeIndustry.image}
-                  alt={activeIndustry.label}
-                  className="h-full w-full object-cover transition-all duration-500"
-                />
+                {isVideoUrl(activeMediaUrl) ? (
+                  <video
+                    key={activeMediaUrl}
+                    src={activeMediaUrl}
+                    poster={activeIndustry.image}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <img
+                    key={activeIndustry.id}
+                    src={activeMediaUrl}
+                    alt={activeIndustry.label}
+                    className="h-full w-full object-cover transition-all duration-500"
+                  />
+                )}
               </div>
 
               {/* Clean Footer Bar Below Image (Never covers the photo) */}

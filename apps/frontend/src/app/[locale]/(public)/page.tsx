@@ -38,6 +38,7 @@ export default async function PublicHomePage({
       cmsPageOverride={homeOverride}
       heroSlides={settings.hero_slides}
       sectorVideos={settings.sector_videos}
+      industryMedia={settings.industry_media}
     />
   );
 }

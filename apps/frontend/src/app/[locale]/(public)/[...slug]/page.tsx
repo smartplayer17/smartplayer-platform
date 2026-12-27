@@ -143,6 +143,7 @@ export default async function DynamicInnerPage({
       cmsPageOverride={cmsPageOverride}
       cmsNews={cmsNews}
       cmsFaqs={cmsFaqs}
+      industryMedia={settings.industry_media}
     />
   );
 }

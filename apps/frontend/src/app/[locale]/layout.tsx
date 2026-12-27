@@ -4,6 +4,7 @@ import "../globals.css";
 import { SHOW_PROJECTS, type Locale } from "@/i18n/translations";
 import { fetchPublicSettingsSafe } from "@/lib/api";
 import { MarketingWidgets } from "@/components/MarketingWidgets";
+import { SnowfallOverlay } from "@/components/SnowfallOverlay";
 
 export async function generateMetadata({
   params,
@@ -49,6 +50,7 @@ export default async function LocaleLayout({
   const normalizedLocale: Locale = locale === "en" ? "en" : "ge";
   const settings = await fetchPublicSettingsSafe(SHOW_PROJECTS);
   const widgets = settings.marketing_widgets;
+  const festiveSnowEnabled = Boolean(settings.festive_snow ?? true);
 
   const orgJsonLd = {
     "@context": "https://schema.org",
@@ -72,6 +74,7 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
         {children}
+        <SnowfallOverlay enabled={festiveSnowEnabled} />
         <MarketingWidgets
           locale={normalizedLocale}
           ga4Id={widgets?.ga4Id}

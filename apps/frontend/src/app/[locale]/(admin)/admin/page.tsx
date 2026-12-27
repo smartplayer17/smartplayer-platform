@@ -6,11 +6,13 @@ import { useParams } from "next/navigation";
 import {
   apiFetch,
   getApiBaseUrl,
+  isVideoUrl,
   setStoredToken,
   uploadAdminMedia,
   type HeroSlideOverride,
 } from "@/lib/api";
 import { ASSETS } from "@/i18n/translations";
+import { ALL_INDUSTRIES } from "@/data/innerPagesData";
 import { BrandLogo } from "@/components/BrandLogo";
 
 const SECTOR_VIDEO_SLOTS = [
@@ -170,6 +172,7 @@ export default function AdminDashboardPage() {
   const [companies, setCompanies] = useState<CompanyRow[]>([]);
   const [tickets, setTickets] = useState<SupportTicketRow[]>([]);
   const [showProjects, setShowProjects] = useState(false);
+  const [festiveSnow, setFestiveSnow] = useState(true);
 
   // Lead Note
   const [noteLeadId, setNoteLeadId] = useState<string | null>(null);
@@ -218,6 +221,7 @@ export default function AdminDashboardPage() {
     ASSETS.heroSlides
   );
   const [sectorVideos, setSectorVideos] = useState<Record<string, string>>({});
+  const [industryMedia, setIndustryMedia] = useState<Record<string, string>>({});
 
   const [newsSlug, setNewsSlug] = useState("");
   const [newsTitleGe, setNewsTitleGe] = useState("");
@@ -282,8 +286,10 @@ export default function AdminDashboardPage() {
             ok: boolean;
             data: {
               show_projects?: boolean;
+              festive_snow?: boolean;
               hero_slides?: HeroSlideOverride[];
               sector_videos?: Record<string, string>;
+              industry_media?: Record<string, string>;
               marketing_widgets?: {
                 ga4Id?: string;
                 gtmId?: string;
@@ -315,6 +321,7 @@ export default function AdminDashboardPage() {
       if (mediaRes.status === "fulfilled") setMediaAssets(mediaRes.value.data);
       if (setRes.status === "fulfilled") {
         setShowProjects(Boolean(setRes.value.data?.show_projects));
+        setFestiveSnow(Boolean(setRes.value.data?.festive_snow ?? true));
         if (
           Array.isArray(setRes.value.data?.hero_slides) &&
           setRes.value.data.hero_slides.length > 0
@@ -326,6 +333,12 @@ export default function AdminDashboardPage() {
           typeof setRes.value.data.sector_videos === "object"
         ) {
           setSectorVideos(setRes.value.data.sector_videos);
+        }
+        if (
+          setRes.value.data?.industry_media &&
+          typeof setRes.value.data.industry_media === "object"
+        ) {
+          setIndustryMedia(setRes.value.data.industry_media);
         }
         const mw = setRes.value.data?.marketing_widgets;
         if (mw) {
@@ -428,6 +441,24 @@ export default function AdminDashboardPage() {
     );
   };
 
+  const toggleFestiveSnow = async () => {
+    const nextVal = !festiveSnow;
+    await apiFetch("/cms/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify({
+        key: "festive_snow",
+        value: nextVal,
+        description: "საახალწლო თოვლის ფიფქების ანიმაცია საიტზე",
+      }),
+    });
+    setFestiveSnow(nextVal);
+    notify(
+      nextVal
+        ? "❄️ საახალწლო თოვლის ფიფქები ჩაირთო საიტზე!"
+        : "საახალწლო თოვლის ფიფქები გამოირთო საიტზე!"
+    );
+  };
+
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -451,13 +482,16 @@ export default function AdminDashboardPage() {
     if (!file) return;
     setUploadingKey("page-hero");
     try {
-      const asset = await uploadAdminMedia(file, "PAGE_IMAGE");
+      const category = file.type.startsWith("video/")
+        ? "SECTOR_VIDEO"
+        : "PAGE_IMAGE";
+      const asset = await uploadAdminMedia(file, category);
       if (asset.publicUrl) {
         setPageHeroImage(asset.publicUrl);
       }
-      notify("სურათი აიტვირთა — დააჭირეთ „გვერდის ცვლილებების შენახვა“!");
+      notify("მედია აიტვირთა — დააჭირეთ „გვერდის ცვლილებების შენახვა“!");
     } catch (err) {
-      notify(err instanceof Error ? err.message : "სურათის ატვირთვის შეცდომა");
+      notify(err instanceof Error ? err.message : "მედიის ატვირთვის შეცდომა");
     } finally {
       setUploadingKey(null);
       e.target.value = "";
@@ -549,6 +583,58 @@ export default function AdminDashboardPage() {
       }),
     });
     notify(`„${sectorLabel}“ დაბრუნდა სტანდარტულ ვიდეოზე.`);
+  };
+
+  const handleUploadIndustryMedia = async (
+    slug: string,
+    title: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingKey(`industry-${slug}`);
+    try {
+      const category = file.type.startsWith("video/")
+        ? "SECTOR_VIDEO"
+        : "PAGE_IMAGE";
+      const asset = await uploadAdminMedia(file, category, `industry_${slug}`);
+      if (asset.publicUrl) {
+        const nextMap = { ...industryMedia, [slug]: asset.publicUrl };
+        setIndustryMedia(nextMap);
+        await apiFetch("/cms/admin/settings", {
+          method: "PUT",
+          body: JSON.stringify({
+            key: "industry_media",
+            value: nextMap,
+            description: "12 ინდუსტრიის ვიდეო/ფოტო მედია (/industries და შიდა გვერდები)",
+          }),
+        });
+        notify(
+          `„${title}“ განახლდა! გამოჩნდება /industries კატალოგშიც და /industries/${slug} გვერდზეც.`
+        );
+        await refreshAll();
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "ატვირთვის შეცდომა");
+    } finally {
+      setUploadingKey(null);
+      e.target.value = "";
+    }
+  };
+
+  const handleResetIndustryMedia = async (slug: string, title: string) => {
+    const nextMap = { ...industryMedia };
+    delete nextMap[slug];
+    setIndustryMedia(nextMap);
+    await apiFetch("/cms/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify({
+        key: "industry_media",
+        value: nextMap,
+        description: "12 ინდუსტრიის ვიდეო/ფოტო მედია (/industries და შიდა გვერდები)",
+      }),
+    });
+    notify(`„${title}“ დაბრუნდა სტანდარტულ ფოტოზე.`);
   };
 
   if (loading) {
@@ -1432,6 +1518,30 @@ export default function AdminDashboardPage() {
               </button>
             </div>
 
+            <div className="sp-card-elevated flex flex-wrap items-center justify-between gap-4 p-6">
+              <div>
+                <h3 className="text-lg font-bold">
+                  ❄️ საახალწლო რეჟიმი — თოვლის ფიფქები (`FESTIVE_SNOW`)
+                </h3>
+                <p className="text-xs text-black/65">
+                  რთავს ან თიშავს რბილი თოვლის ფიფქების ანიმაციას მთელ საჯარო საიტზე (ადმინ პანელში არ ჩანს).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleFestiveSnow}
+                className={`rounded-xl px-6 py-3 text-sm font-bold text-white transition-colors ${
+                  festiveSnow
+                    ? "bg-sp-blue hover:bg-black"
+                    : "bg-slate-700 hover:bg-black"
+                }`}
+              >
+                {festiveSnow
+                  ? "❄️ ჩართულია (დააჭირეთ გამოსართავად)"
+                  : "გამორთულია (დააჭირეთ ჩასართავად)"}
+              </button>
+            </div>
+
             {/* 26 Pages Editor */}
             <form
               onSubmit={async (e) => {
@@ -1490,20 +1600,20 @@ export default function AdminDashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-bold text-black">
-                      გვერდის მთავარი სურათი (Hero Image)
+                      გვერდის მთავარი მედია (Hero სურათი ან MP4/WebM ვიდეო)
                     </div>
                     <p className="text-xs text-black/65">
-                      ატვირთეთ JPG/PNG სურათი ამ გვერდისთვის (ცარიელის შემთხვევაში გამოჩნდება სტანდარტული სურათი).
+                      ატვირთეთ JPG/PNG სურათი ან MP4/WebM ვიდეო ამ გვერდისთვის (ცარიელის შემთხვევაში გამოჩნდება სტანდარტული).
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <label className="cursor-pointer rounded-lg bg-sp-blue px-4 py-2 text-xs font-bold text-white hover:bg-black">
                       {uploadingKey === "page-hero"
                         ? "იტვირთება..."
-                        : "📷 სურათის ატვირთვა"}
+                        : "📷 / 🎬 მედიის ატვირთვა"}
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/*,video/mp4,video/webm"
                         onChange={handleUploadPageHero}
                         className="hidden"
                       />
@@ -1520,17 +1630,25 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  {pageHeroImage && (
-                    <img
-                      src={pageHeroImage}
-                      alt="Hero preview"
-                      className="h-16 w-28 rounded-lg border border-slate-200 object-cover bg-black"
-                    />
-                  )}
+                  {pageHeroImage &&
+                    (isVideoUrl(pageHeroImage) ? (
+                      <video
+                        src={pageHeroImage}
+                        muted
+                        playsInline
+                        className="h-16 w-28 rounded-lg border border-slate-200 object-cover bg-black"
+                      />
+                    ) : (
+                      <img
+                        src={pageHeroImage}
+                        alt="Hero preview"
+                        className="h-16 w-28 rounded-lg border border-slate-200 object-cover bg-black"
+                      />
+                    ))}
                   <input
                     value={pageHeroImage}
                     onChange={(e) => setPageHeroImage(e.target.value)}
-                    placeholder="სურათის ბმული (ივსება ავტომატურად ატვირთვისას)"
+                    placeholder="სურათის ან ვიდეოს ბმული (ივსება ავტომატურად ატვირთვისას)"
                     className="h-[38px] flex-1 rounded-lg border bg-white px-3 text-xs"
                   />
                 </div>
@@ -1735,6 +1853,104 @@ export default function AdminDashboardPage() {
         {/* 6. Media (S3/MinIO) & Marketing Settings */}
         {tab === "media" && (
           <div className="space-y-8">
+            {/* 12 Industries Media Manager (/industries + /industries/* + Homepage) */}
+            <div className="sp-card-elevated space-y-4 p-6">
+              <div>
+                <h3 className="text-lg font-bold">
+                  🎬 ინდუსტრიების ვიდეო/ფოტო მართვა (`/industries` + თითოეული ინდუსტრიის გვერდი)
+                </h3>
+                <p className="text-xs text-black/65">
+                  ატვირთეთ MP4/WebM ვიდეო (ან ფოტო) სასურველი ინდუსტრიისთვის — ავტომატურად შეიცვლება `/ge/industries` კატალოგშიც, თითოეული ინდუსტრიის შიდა გვერდზეც (`/industries/...`) და მთავარი გვერდის ინდუსტრიების სექციაშიც.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {ALL_INDUSTRIES.map((ind) => {
+                  const customUrl = industryMedia[ind.slug];
+                  const activeUrl = customUrl || ind.image;
+                  const isVid = isVideoUrl(activeUrl);
+                  return (
+                    <div
+                      key={ind.slug}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
+                    >
+                      <div className="space-y-2.5">
+                        <div className="relative h-28 w-full overflow-hidden rounded-lg border bg-black">
+                          {isVid ? (
+                            <video
+                              key={activeUrl}
+                              src={activeUrl}
+                              poster={ind.image}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={activeUrl}
+                              alt={ind.titleGe}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <span
+                            className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              customUrl
+                                ? isVid
+                                  ? "bg-emerald-600 text-white"
+                                  : "bg-sp-blue text-white"
+                                : "bg-black/70 text-white"
+                            }`}
+                          >
+                            {customUrl
+                              ? isVid
+                                ? "🎬 ვიდეო (S3)"
+                                : "📷 ფოტო (S3)"
+                              : "სტანდარტული ფოტო"}
+                          </span>
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold text-black">
+                            {ind.titleGe}
+                          </div>
+                          <div className="text-[11px] font-medium text-black/55">
+                            /industries/{ind.slug}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="cursor-pointer rounded-lg bg-sp-blue px-3 py-1.5 text-xs font-bold text-white hover:bg-black">
+                          {uploadingKey === `industry-${ind.slug}`
+                            ? "იტვირთება..."
+                            : "🎬 ვიდეო / ფოტო ატვირთვა"}
+                          <input
+                            type="file"
+                            accept="video/mp4,video/webm,image/*"
+                            onChange={(e) =>
+                              handleUploadIndustryMedia(ind.slug, ind.titleGe, e)
+                            }
+                            className="hidden"
+                          />
+                        </label>
+                        {customUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleResetIndustryMedia(ind.slug, ind.titleGe)
+                            }
+                            className="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
+                          >
+                            ↩ სტანდარტული
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Hero Slider Manager */}
             <div className="sp-card-elevated space-y-4 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
